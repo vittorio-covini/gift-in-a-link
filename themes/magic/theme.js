@@ -3,7 +3,7 @@
  *
  * OPENING  Light leaves the box, then a short night journey made of real
  *          photographs: the train, the castle, its gate, the great hall.
- * REVEAL   A parchment unrolls in the hall and the gift text writes itself.
+ * REVEAL   A parchment is laid down in the hall and the gift text writes itself.
  *
  * All motion follows one clock that only advances while the tab is visible,
  * so the sequence can be paused, or skipped by tapping. Photographs: see
@@ -27,7 +27,7 @@
     write: 12.2,
     end: 14.6
   };
-  var UNROLL_TIME = 1.05;
+  var LAY_TIME = 1.3;
   var MAX_EMBERS = 90;
 
   /* The journey. Each shot fades in over the previous one. `at` is the point
@@ -62,8 +62,8 @@
   /* Loaded with the theme, so the text never flashes in another font. */
   var base = document.currentScript ? document.currentScript.src.replace(/[^/]*$/, '') : 'themes/magic/';
   if (window.FontFace && document.fonts) {
-    [['Magic Serif', 'im-fell-english-latin'], ['Magic Script', 'italianno-latin']].forEach(function (font) {
-      var face = new FontFace(font[0], 'url("' + base + 'fonts/' + font[1] + '.woff2") format("woff2")');
+    [['normal', 'im-fell-english-latin'], ['italic', 'im-fell-english-italic-latin']].forEach(function (font) {
+      var face = new FontFace('Magic Serif', 'url("' + base + 'fonts/' + font[1] + '.woff2") format("woff2")', { style: font[0] });
       document.fonts.add(face);
       face.load().catch(function () {}); // system fonts take over
     });
@@ -88,6 +88,9 @@
     });
   });
 
+  var sheetImage = new Image();
+  sheetImage.src = base + 'photos/parchment.webp'; // cached for theme.css
+
   /* ---------------------------------------------------------------------
    * Small helpers
    * ------------------------------------------------------------------- */
@@ -103,14 +106,6 @@
   function progress(t, start, duration) { return clamp01((t - start) / duration); }
   function smooth(p) { return p * p * (3 - 2 * p); }
   function easeOut(p) { return 1 - Math.pow(1 - p, 3); }
-
-  /** Repeatable random numbers: the scenery looks the same every time. */
-  function seeded(seed) {
-    return function () {
-      seed = (seed * 16807) % 2147483647;
-      return seed / 2147483647;
-    };
-  }
 
   /* ---------------------------------------------------------------------
    * The journey: photographs under one slow camera
@@ -152,65 +147,6 @@
         layer.image.style.transform = layer.drift ? 'translate3d(' + value.toFixed(3) + '%,0,0)' : 'scale(' + value.toFixed(5) + ')';
       }
     }
-  }
-
-  /** Worn parchment with uneven edges, stains and fibres. */
-  function paintParchment(canvas, width, height) {
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var random = seeded(1301);
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
-    var c = canvas.getContext('2d');
-    c.scale(dpr, dpr);
-
-    c.beginPath();
-    c.moveTo(4, 0);
-    for (var x = 4; x < width; x += 40) c.lineTo(Math.min(x, width - 4), 0);
-    for (var y = 0; y <= height; y += 7) c.lineTo(width - 2 - random() * 4.5 - (random() < 0.07 ? 5 : 0), y);
-    for (y = height; y >= 0; y -= 7) c.lineTo(2 + random() * 4.5 + (random() < 0.07 ? 5 : 0), y);
-    c.closePath();
-    c.fillStyle = '#ecd6a4';
-    c.fill();
-    c.save();
-    c.clip();
-
-    for (var i = 0; i < 26; i++) {
-      var r = 30 + random() * 90;
-      var bx = random() * width;
-      var by = random() * height;
-      var blot = c.createRadialGradient(bx, by, 0, bx, by, r);
-      var tint = random() < 0.5 ? '255,244,208' : '188,138,70';
-      blot.addColorStop(0, 'rgba(' + tint + ',.24)');
-      blot.addColorStop(1, 'rgba(' + tint + ',0)');
-      c.fillStyle = blot;
-      c.fillRect(bx - r, by - r, r * 2, r * 2);
-    }
-    c.lineWidth = 0.6;
-    for (i = 0; i < 130; i++) {
-      var fx = random() * width;
-      var fy = random() * height;
-      c.strokeStyle = random() < 0.5 ? 'rgba(120,78,30,.16)' : 'rgba(255,250,225,.3)';
-      c.beginPath();
-      c.moveTo(fx, fy);
-      c.lineTo(fx + (random() - 0.5) * 26, fy + (random() - 0.5) * 5);
-      c.stroke();
-    }
-    [[0, 0, 34, 0], [width, 0, width - 34, 0]].forEach(function (e) {
-      var edge = c.createLinearGradient(e[0], e[1], e[2], e[3]);
-      edge.addColorStop(0, 'rgba(96,52,14,.62)');
-      edge.addColorStop(0.35, 'rgba(130,80,28,.22)');
-      edge.addColorStop(1, 'rgba(130,80,28,0)');
-      c.fillStyle = edge;
-      c.fillRect(0, 0, width, height);
-    });
-    [[0, 34], [height, height - 34]].forEach(function (e) {
-      var fold = c.createLinearGradient(0, e[0], 0, e[1]);
-      fold.addColorStop(0, 'rgba(70,36,8,.6)');
-      fold.addColorStop(1, 'rgba(70,36,8,0)');
-      c.fillStyle = fold;
-      c.fillRect(0, 0, width, height);
-    });
-    c.restore();
   }
 
   /* ---------------------------------------------------------------------
@@ -338,10 +274,7 @@
     var content = make('div', 'mg-content', run.root);
     var scroll = make('section', 'mg-scroll', content);
     scroll.setAttribute('aria-labelledby', 'mg-title');
-    var win = make('div', 'mg-window', scroll);
-    var paper = make('div', 'mg-paper', win);
-    var texture = make('canvas', '', paper);
-    texture.setAttribute('aria-hidden', 'true');
+    var paper = make('div', 'mg-paper', scroll);
     var body = make('div', 'mg-text', paper);
 
     var letters = [];
@@ -358,8 +291,6 @@
       writeText('p', 'mg-message', gift.message, body, letters);
     }
 
-    var top = make('div', 'mg-roll mg-roll--top', scroll);
-    var bottom = make('div', 'mg-roll mg-roll--bottom', scroll);
     var trailer = buildTrailer(run, content);
     var actions = make('div', 'mg-actions', content);
     actions.appendChild(run.ctx.replayButton);
@@ -372,10 +303,8 @@
     }
 
     run.sheet = {
-      scroll: scroll, win: win, paper: paper, texture: texture, body: body,
-      top: top, bottom: bottom, actions: actions, trailer: trailer, letters: letters, written: 0, open: false
+      scroll: scroll, paper: paper, actions: actions, trailer: trailer, letters: letters, written: 0
     };
-    measureParchment(run);
 
     // The hall lags behind the page: one more plane of depth.
     if (run.ctx.reducedMotion) return;
@@ -419,29 +348,16 @@
     trailer.frame.appendChild(player);
   }
 
-  function measureParchment(run) {
-    var sheet = run.sheet;
-    sheet.height = sheet.paper.offsetHeight;
-    paintParchment(sheet.texture, sheet.paper.offsetWidth, sheet.height);
-  }
-
-  /** The window slides down while the paper slides up inside it: the paper
-      stays still and is uncovered from the top, using transforms only. */
   function drawParchment(run) {
     var sheet = run.sheet;
     if (!sheet || sheet.done) return;
-    var show = progress(run.t, T.reveal, 0.25);
-    var unroll = smooth(progress(run.t, T.reveal + 0.15, UNROLL_TIME));
-    sheet.scroll.style.opacity = show.toFixed(3);
-    if (!sheet.open) {
-      var hidden = (1 - unroll) * sheet.height;
-      sheet.win.style.transform = 'translateY(' + (-hidden).toFixed(2) + 'px)';
-      sheet.paper.style.transform = 'translateY(' + hidden.toFixed(2) + 'px)';
-      sheet.bottom.style.transform = 'translateY(' + (-hidden).toFixed(2) + 'px)';
-      if (unroll >= 1) {
-        sheet.open = true;
-        sheet.win.style.transform = sheet.paper.style.transform = sheet.bottom.style.transform = '';
-      }
+    if (!sheet.laid) {
+      var p = progress(run.t, T.reveal, LAY_TIME);
+      var away = 1 - easeOut(p);
+      sheet.laid = p >= 1;
+      sheet.scroll.style.opacity = smooth(Math.min(1, p * 3)).toFixed(3);
+      sheet.scroll.style.transform = sheet.laid ? '' :
+        'translate3d(0,' + (away * 54).toFixed(2) + 'px,0) rotate(' + (away * -1.6).toFixed(3) + 'deg) scale(' + (1 + away * 0.05).toFixed(4) + ')';
     }
 
     var goal = Math.floor(progress(run.t, T.write, T.end - T.write - 0.3) * sheet.letters.length);
@@ -514,9 +430,6 @@
     run.front.canvas.classList.add('mg-front');
     run.cleanups.push(run.front.destroy);
 
-    run.listen(window, 'resize', function () {
-      if (run.sheet) measureParchment(run);
-    });
     return run;
   }
 

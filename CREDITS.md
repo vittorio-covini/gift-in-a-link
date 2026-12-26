@@ -2,7 +2,7 @@
 
 ## Fotografie
 
-Tutte da Wikimedia Commons. Modifiche a ogni foto: ritaglio verticale, riduzione, correzione colore notturna (blu e oro), luci e grana, conversione in WebP. Le versioni modificate in themes/magic/photos/ sono distribuite con la stessa licenza dell'originale.
+Tutte da Wikimedia Commons. Modifiche a ogni foto: ritaglio verticale, riduzione, correzione colore notturna (blu e oro), luci, cielo notturno, finestre accese e grana aggiunti, separazione in livelli, conversione in WebP. Le versioni modificate in themes/magic/photos/ sono distribuite con la stessa licenza dell'originale.
 
 - train · «Jacobite steam engine on Glenfinnan viaduct», di Perciv (firma sulla foto: Rob Knell), 2024
   Licenza CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
@@ -22,9 +22,10 @@ Tutte da Wikimedia Commons. Modifiche a ogni foto: ritaglio verticale, riduzione
 
 Gli autori non sono collegati a questo sito e non lo sostengono.
 
+La pergamena (parchment.webp) e la nebbia (fog.webp) sono immagini originali, generate per questo sito.
+
 ## Caratteri
 
 SIL Open Font License 1.1, testi completi in themes/magic/fonts/.
 
-- IM Fell English, di Igino Marini
-- Italianno, di TypeSETit
+- IM Fell English (tondo e corsivo), di Igino Marini
