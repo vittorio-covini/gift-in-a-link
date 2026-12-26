@@ -103,19 +103,33 @@
   right: 0;
   z-index: 3;
   height: 100vh;
-  height: 100svh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: clamp(16px, calc(var(--vh) * 3.4), 32px);
-  padding: calc(var(--pad-top) + 10px) var(--pad-right) var(--pad-bottom) var(--pad-left);
+  gap: clamp(26px, calc(var(--vh) * 5), 44px);
+  padding: calc(var(--pad-top) + 14px) var(--pad-right) calc(var(--pad-bottom) + 12px) var(--pad-left);
+  overflow: hidden;
 }
+
+/* The page scrolls only once everything is on screen. */
+.theme-stage[data-theme="magic"].mg-armed,
+.theme-stage[data-theme="magic"].mg-armed .mg-content {
+  touch-action: pan-y;
+}
+
+.theme-stage[data-theme="magic"].mg-armed .mg-content {
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+
+/* Centred when it fits, scrollable from the top when it does not. */
+.theme-stage[data-theme="magic"] .mg-content > :first-child { margin-top: auto; }
+.theme-stage[data-theme="magic"] .mg-content > :last-child { margin-bottom: auto; }
 
 .theme-stage[data-theme="magic"] .mg-scroll {
   position: relative;
-  flex: 0 1 auto;
-  min-height: 0;
+  flex: none;
   display: flex;
   width: min(100% - 16px, 400px);
   opacity: 0;
@@ -155,18 +169,10 @@
   position: relative;
   width: 100%;
   min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
   padding: clamp(34px, calc(var(--vh) * 6.6), 60px) 34px clamp(32px, calc(var(--vh) * 6), 54px);
   text-align: center;
   color: var(--mg-ink);
   font-family: var(--mg-serif);
-}
-
-.theme-stage[data-theme="magic"].mg-scrollable,
-.theme-stage[data-theme="magic"].mg-scrollable .mg-text {
-  touch-action: pan-y;
 }
 
 .theme-stage[data-theme="magic"] .mg-roll {
@@ -274,21 +280,49 @@
   white-space: nowrap;
 }
 
-/* ---------- Replay ------------------------------------------------------ */
+/* ---------- Trailer and replay ------------------------------------------ */
+.theme-stage[data-theme="magic"] .mg-trailer,
 .theme-stage[data-theme="magic"] .mg-actions {
   position: relative;
   flex: none;
   visibility: hidden;
   pointer-events: none;
+  text-align: center;
 }
 
+.theme-stage[data-theme="magic"] .mg-trailer { width: min(100%, 560px); }
+
+.theme-stage[data-theme="magic"] .mg-trailer.mg-on,
 .theme-stage[data-theme="magic"] .mg-actions.mg-on {
   visibility: visible;
-  animation: mg-appear 0.5s ease-out;
+  animation: mg-appear 0.9s ease-out;
 }
 
-/* Clickable a moment after it shows, so a late "skip" tap never replays. */
-.theme-stage[data-theme="magic"] .mg-actions.mg-armed { pointer-events: auto; }
+/* Clickable a moment after they show, so a late "skip" tap never lands. */
+.theme-stage[data-theme="magic"].mg-armed .mg-trailer,
+.theme-stage[data-theme="magic"].mg-armed .mg-actions { pointer-events: auto; }
+
+.theme-stage[data-theme="magic"] .mg-trailer-title {
+  margin: 0 0 12px;
+  color: #dccba0;
+  font: 400 1.18rem/1.2 var(--mg-serif);
+  letter-spacing: 0.04em;
+}
+
+.theme-stage[data-theme="magic"] .mg-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  box-shadow: 0 0 0 1px rgba(201, 162, 90, 0.4), 0 18px 40px rgba(0, 0, 0, 0.6);
+}
+
+.theme-stage[data-theme="magic"] .mg-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
 
 .theme-stage[data-theme="magic"] .replay-button {
   color: #f3d58a;
@@ -299,11 +333,12 @@
   font-size: 1.12rem;
 }
 
-.theme-stage[data-theme="magic"] .mg-credits {
+.theme-stage[data-theme="magic"] .mg-link {
   display: block;
   width: max-content;
+  max-width: 100%;
   margin: 6px auto 0;
-  padding: 8px 12px;
+  padding: 10px 12px;
   color: rgba(226, 214, 186, 0.75);
   font: 0.86rem/1.2 var(--mg-serif);
   text-decoration: underline;

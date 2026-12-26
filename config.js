@@ -32,7 +32,11 @@ window.GIFT_CONFIG = {
    * ------------------------------------------------------------------------ */
   theme: {
     name: 'magic',
-    options: {}
+    options: {
+      // Trailer under the gift text (magic theme). The id is the part after
+      // "v=" in a YouTube link; leave it empty to show no trailer.
+      trailerId: '6ttY6VCZPvI'
+    }
   },
 
   /* --------------------------------------------------------------------------
@@ -87,6 +91,8 @@ window.GIFT_CONFIG = {
       description: 'Per guardare insieme la nuova serie di Harry Potter',
       message: 'Spero che questo regalo ti piaccia, bacini',
       replayButton: 'Rivedi dall’inizio',
+      trailerTitle: 'Trailer ufficiale',
+      trailerFallback: 'Non parte? Guardalo su YouTube',
       creditsLink: 'Crediti fotografici' // photo licences require it: keep it visible
     }
   }

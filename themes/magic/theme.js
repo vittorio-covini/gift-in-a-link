@@ -7,7 +7,10 @@
  *
  * All motion follows one clock that only advances while the tab is visible,
  * so the sequence can be paused, or skipped by tapping. Photographs: see
- * CREDITS.md. Fonts: SIL OFL, see fonts/. No options.
+ * CREDITS.md. Fonts: SIL OFL, see fonts/.
+ *
+ * OPTIONS  trailerId: YouTube video shown under the gift text ('' = none).
+ *          Nothing is requested from YouTube before the gift is revealed.
  */
 (function () {
   'use strict';
@@ -310,10 +313,11 @@
 
     var top = make('div', 'mg-roll mg-roll--top', scroll);
     var bottom = make('div', 'mg-roll mg-roll--bottom', scroll);
+    var trailer = buildTrailer(run, content);
     var actions = make('div', 'mg-actions', content);
     actions.appendChild(run.ctx.replayButton);
     if (gift.creditsLink) {
-      var credits = make('a', 'mg-credits', actions);
+      var credits = make('a', 'mg-link mg-credits', actions);
       credits.href = 'credits.html';
       credits.target = '_blank';
       credits.rel = 'noopener';
@@ -322,16 +326,49 @@
 
     run.sheet = {
       scroll: scroll, win: win, paper: paper, texture: texture, body: body,
-      top: top, bottom: bottom, actions: actions, letters: letters, written: 0, open: false
+      top: top, bottom: bottom, actions: actions, trailer: trailer, letters: letters, written: 0, open: false
     };
     measureParchment(run);
+  }
+
+  /** The frame is laid out with the parchment but stays empty: loadTrailer()
+      adds the player once the text is written. Removing it stops the video. */
+  function buildTrailer(run, content) {
+    var id = run.ctx.options.trailerId;
+    if (!/^[\w-]{6,20}$/.test(id || '')) return null;
+    var gift = run.ctx.gift;
+    var section = make('section', 'mg-trailer', content);
+    if (gift.trailerTitle) make('h3', 'mg-trailer-title', section).textContent = gift.trailerTitle;
+    section.frame = make('div', 'mg-frame', section);
+    if (gift.trailerFallback) {
+      var link = make('a', 'mg-link', section);
+      link.href = 'https://www.youtube.com/watch?v=' + id;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = gift.trailerFallback;
+    }
+    return section;
+  }
+
+  function loadTrailer(run) {
+    var trailer = run.sheet.trailer;
+    if (!trailer || trailer.loaded) return;
+    trailer.loaded = true;
+    var player = document.createElement('iframe');
+    player.title = run.ctx.gift.trailerTitle || 'Trailer';
+    player.allow = 'encrypted-media; picture-in-picture; fullscreen';
+    player.setAttribute('allowfullscreen', '');
+    player.setAttribute('playsinline', '');
+    player.referrerPolicy = 'strict-origin-when-cross-origin';
+    // No autoplay: the player waits for a tap, then plays inside the page.
+    player.src = 'https://www.youtube-nocookie.com/embed/' + run.ctx.options.trailerId + '?playsinline=1&rel=0';
+    trailer.frame.appendChild(player);
   }
 
   function measureParchment(run) {
     var sheet = run.sheet;
     sheet.height = sheet.paper.offsetHeight;
     paintParchment(sheet.texture, sheet.paper.offsetWidth, sheet.height);
-    run.root.classList.toggle('mg-scrollable', sheet.body.scrollHeight > sheet.body.clientHeight + 2);
   }
 
   /** The window slides down while the paper slides up inside it: the paper
@@ -363,9 +400,13 @@
       var r = latest.getBoundingClientRect();
       emit(run, r.right, r.top + r.height * 0.55, rand(-20, 45), rand(-45, 15), rand(0.35, 0.8), rand(7, 15), 'ember');
     }
-    if (run.t >= T.end) sheet.actions.classList.add('mg-on');
+    if (run.t >= T.end) {
+      sheet.actions.classList.add('mg-on');
+      if (sheet.trailer) sheet.trailer.classList.add('mg-on');
+      loadTrailer(run);
+    }
     if (run.t >= T.end + 0.5) {
-      sheet.actions.classList.add('mg-armed');
+      run.root.classList.add('mg-armed');
       sheet.done = true;
     }
   }
