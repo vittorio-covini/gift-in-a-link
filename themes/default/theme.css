@@ -1,0 +1,151 @@
+/* ==========================================================================
+   Theme: default — opening light + confetti, paper gift card.
+   Every selector is scoped under .theme-stage[data-theme="default"], so this
+   file can be preloaded without affecting the neutral screens.
+   ========================================================================== */
+
+.theme-stage[data-theme="default"] {
+  --dt-wash-inner: #fffaf3;
+  --dt-wash-outer: #f8dcd3;
+}
+
+/* Final background once the light has filled the screen. */
+.theme-stage[data-theme="default"].dt-washed,
+.theme-stage[data-theme="default"].dt-fade-in {
+  background:
+    radial-gradient(90% 60% at 50% 45%, var(--dt-wash-inner) 0%, var(--dt-wash-outer) 100%);
+}
+
+.theme-stage[data-theme="default"].dt-fade-in {
+  animation: dt-fade 0.5s ease both;
+}
+
+@keyframes dt-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.theme-stage[data-theme="default"] .dt-wash {
+  position: fixed;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--dt-wash-inner) 0%, var(--dt-wash-inner) 22%, var(--dt-wash-outer) 58%);
+  /* Soft edge: the circle fades out instead of ending with a hard line. */
+  -webkit-mask-image: radial-gradient(circle, #000 0%, #000 58%, transparent 71%);
+  mask-image: radial-gradient(circle, #000 0%, #000 58%, transparent 71%);
+  transform: scale(0.02);
+  will-change: transform;
+  pointer-events: none;
+}
+
+/* ---------- Card -------------------------------------------------------- */
+.theme-stage[data-theme="default"] .dt-card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 440px);
+  max-height: 100%;
+  border-radius: 22px;
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 65%),
+    var(--color-paper);
+  color: var(--color-ink);
+  text-align: center;
+  box-shadow: 0 30px 70px -28px rgba(120, 40, 55, 0.55), 0 2px 8px rgba(120, 40, 55, 0.1);
+  overflow: hidden;
+}
+
+/* Thin inner frame, like a printed card. */
+.theme-stage[data-theme="default"] .dt-card::before {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border: 1px solid var(--color-accent);
+  border-radius: 14px;
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+/* Ribbon band across the top. */
+.theme-stage[data-theme="default"] .dt-card__ribbon {
+  flex: none;
+  height: 10px;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 14px), var(--color-ribbon) calc(50% - 14px), var(--color-ribbon) calc(50% + 14px), transparent calc(50% + 14px)),
+    var(--color-box);
+}
+
+.theme-stage[data-theme="default"] .dt-card__body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: clamp(24px, 6vw, 40px) clamp(22px, 7vw, 44px) 8px;
+}
+
+.theme-stage[data-theme="default"] .dt-card__eyebrow {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.theme-stage[data-theme="default"] .dt-card__title {
+  margin: 0.35em 0 0.45em;
+  font-weight: 500;
+  font-size: clamp(1.7rem, 1.25rem + 2.4vw, 2.5rem);
+  line-height: 1.12;
+  outline: none;
+  overflow-wrap: break-word;
+}
+
+.theme-stage[data-theme="default"] .dt-card__description {
+  margin: 0;
+  font-size: clamp(1.02rem, 0.98rem + 0.25vw, 1.15rem);
+  line-height: 1.6;
+  color: var(--color-ink);
+  overflow-wrap: break-word;
+}
+
+.theme-stage[data-theme="default"] .dt-card__divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 1.3em auto 0.9em;
+  width: min(220px, 70%);
+  color: var(--color-heart);
+}
+
+.theme-stage[data-theme="default"] .dt-card__divider::before,
+.theme-stage[data-theme="default"] .dt-card__divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.4;
+}
+
+.theme-stage[data-theme="default"] .dt-card__divider svg {
+  width: 16px;
+  height: 15px;
+  fill: currentColor;
+}
+
+.theme-stage[data-theme="default"] .dt-card__message {
+  margin: 0;
+  font-family: var(--font-script);
+  font-size: clamp(1.6rem, 1.35rem + 1.2vw, 2.1rem);
+  line-height: 1.25;
+  color: var(--color-accent);
+  overflow-wrap: break-word;
+}
+
+.theme-stage[data-theme="default"] .dt-card__actions {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  padding: 18px 24px clamp(24px, 6vw, 34px);
+}

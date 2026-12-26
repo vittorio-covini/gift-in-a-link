@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="it" data-state="intro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <!-- =====================================================================
+       ✏️  EDIT HERE: TAB TITLE, FAVICON AND LINK PREVIEW
+       These are the only texts NOT in config.js. WhatsApp, iMessage,
+       Telegram & co. build link previews without running JavaScript, so
+       they must be plain HTML.
+       Keep them NEUTRAL: they are visible before the gift is opened.
+       ===================================================================== -->
+  <title>Un pensiero per te</title>
+  <meta name="description" content="Qualcuno ha preparato una sorpresa per te. Apri il link per scoprirla.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Un pensiero per te">
+  <meta property="og:description" content="Qualcuno ha preparato una sorpresa per te. Apri il link per scoprirla.">
+  <meta property="og:locale" content="it_IT">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <!-- ======================= end of the editable section ================= -->
+
+  <!-- Keeps search engines from listing your gift page. -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#f6e3dc">
+  <meta name="color-scheme" content="light">
+  <meta name="format-detection" content="telephone=no">
+
+  <link rel="stylesheet" href="css/main.css">
+
+  <script src="config.js" defer></script>
+  <script src="js/state-machine.js" defer></script>
+  <script src="js/hearts.js" defer></script>
+  <script src="js/theme-loader.js" defer></script>
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <noscript>
+    <p class="noscript">Per aprire questo regalo serve JavaScript: attivalo nel browser e ricarica la pagina.</p>
+  </noscript>
+
+  <main class="app">
+    <!-- INTRO / UNLOCKED: the neutral scene, never touched by themes -->
+    <div class="scene is-entering" id="scene">
+      <header class="scene__header">
+        <h1 class="scene__title" data-text="intro.title"></h1>
+        <p class="scene__hint" id="hint" aria-live="polite"></p>
+      </header>
+
+      <div class="scene__stage">
+        <div class="gift-wrap">
+          <span class="gift-glow" aria-hidden="true"></span>
+
+          <button class="gift" id="gift-button" type="button">
+            <svg class="gift__art" viewBox="0 52 240 208" aria-hidden="true" focusable="false">
+              <defs>
+                <pattern id="gift-dots" width="22" height="22" patternUnits="userSpaceOnUse">
+                  <circle cx="5" cy="5" r="2.1" fill="#fff" opacity=".2"/>
+                  <circle cx="16" cy="16" r="2.1" fill="#fff" opacity=".2"/>
+                </pattern>
+                <linearGradient id="gift-side-shade" x1="0" x2="1" y1="0" y2="0">
+                  <stop offset="0" stop-color="#000" stop-opacity=".22"/>
+                  <stop offset=".28" stop-color="#000" stop-opacity="0"/>
+                  <stop offset=".72" stop-color="#000" stop-opacity="0"/>
+                  <stop offset="1" stop-color="#000" stop-opacity=".16"/>
+                </linearGradient>
+                <linearGradient id="gift-top-light" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0" stop-color="#fff" stop-opacity=".3"/>
+                  <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+                </linearGradient>
+                <linearGradient id="gift-lid-shadow" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0" stop-color="#000" stop-opacity=".26"/>
+                  <stop offset="1" stop-color="#000" stop-opacity="0"/>
+                </linearGradient>
+                <radialGradient id="gift-floor" cx=".5" cy=".5" r=".5">
+                  <stop offset="0" stop-color="#3a1e24" stop-opacity=".28"/>
+                  <stop offset="1" stop-color="#3a1e24" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="gift-inner-light" cx=".5" cy=".5" r=".5">
+                  <stop offset="0" stop-color="#fff8e8" stop-opacity="1"/>
+                  <stop offset="1" stop-color="#fff8e8" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+
+              <ellipse class="gift__floor" cx="120" cy="248" rx="108" ry="10" fill="url(#gift-floor)"/>
+
+              <g class="gift__base">
+                <rect class="gift__paper" x="32" y="120" width="176" height="124" rx="6"/>
+                <rect x="32" y="120" width="176" height="124" rx="6" fill="url(#gift-dots)"/>
+                <rect class="gift__ribbon gift__ribbon--body" x="108" y="120" width="24" height="124"/>
+                <rect x="32" y="120" width="176" height="124" rx="6" fill="url(#gift-side-shade)"/>
+                <rect class="gift__ribbon-shine" x="117" y="120" width="3" height="124"/>
+              </g>
+
+              <ellipse class="gift__inner-light" cx="120" cy="120" rx="96" ry="40" fill="url(#gift-inner-light)"/>
+
+              <g class="gift__lid">
+                <rect x="32" y="126" width="176" height="14" fill="url(#gift-lid-shadow)"/>
+                <rect class="gift__paper" x="22" y="94" width="196" height="34" rx="7"/>
+                <rect x="22" y="94" width="196" height="34" rx="7" fill="url(#gift-dots)"/>
+                <rect x="22" y="94" width="196" height="34" rx="7" fill="url(#gift-top-light)"/>
+                <rect x="22" y="94" width="196" height="34" rx="7" fill="url(#gift-side-shade)"/>
+                <rect class="gift__ribbon gift__ribbon--lid" x="108" y="94" width="24" height="34"/>
+                <rect class="gift__ribbon-shine" x="117" y="94" width="3" height="34"/>
+
+                <g class="gift__bow">
+                  <g class="gift__tails">
+                    <path class="gift__ribbon" d="M114 96c-8 14-16 26-24 38l9-1 5 9c6-14 12-30 16-44z"/>
+                    <path class="gift__ribbon" d="M126 96c8 14 16 26 24 38l-9-1-5 9c-6-14-12-30-16-44z"/>
+                    <path d="M114 96c-8 14-16 26-24 38l9-1 5 9c6-14 12-30 16-44zM126 96c8 14 16 26 24 38l-9-1-5 9c-6-14-12-30-16-44z" fill="#000" opacity=".1"/>
+                  </g>
+                  <g class="gift__loop gift__loop--left">
+                    <path class="gift__ribbon" d="M120 94C108 70 70 54 62 72c-7 16 26 26 58 22z"/>
+                    <path d="M118 92c-12-14-36-22-40-13-3 8 18 14 40 13z" fill="#8a4a2a" opacity=".14"/>
+                    <path d="M70 70c6-6 22-2 34 8" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/>
+                  </g>
+                  <g class="gift__loop gift__loop--right">
+                    <path class="gift__ribbon" d="M120 94c12-24 50-40 58-22 7 16-26 26-58 22z"/>
+                    <path d="M122 92c12-14 36-22 40-13 3 8-18 14-40 13z" fill="#8a4a2a" opacity=".14"/>
+                    <path d="M170 70c-6-6-22-2-34 8" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2.4" stroke-linecap="round"/>
+                  </g>
+                  <g class="gift__knot">
+                    <rect class="gift__ribbon" x="110" y="84" width="20" height="19" rx="7"/>
+                    <rect x="110" y="84" width="20" height="19" rx="7" fill="url(#gift-side-shade)"/>
+                    <rect x="114" y="87" width="8" height="3" rx="1.5" fill="#fff" opacity=".45"/>
+                  </g>
+                </g>
+              </g>
+            </svg>
+          </button>
+
+          <span class="sparkle sparkle--1" aria-hidden="true"></span>
+          <span class="sparkle sparkle--2" aria-hidden="true"></span>
+          <span class="sparkle sparkle--3" aria-hidden="true"></span>
+
+          <button class="envelope-button" id="envelope-button" type="button" aria-haspopup="dialog" aria-controls="letter">
+            <span class="envelope-float" data-envelope-slot></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LETTER: the open letter, as a modal dialog -->
+    <div class="letter" id="letter" role="dialog" aria-modal="true" aria-labelledby="letter-greeting" hidden>
+      <div class="letter__backdrop"></div>
+      <div class="letter__hearts" id="letter-hearts" aria-hidden="true"></div>
+      <div class="letter__stage">
+        <div class="letter__envelope-wrap" aria-hidden="true" data-envelope-slot></div>
+        <article class="letter__sheet" id="letter-sheet" tabindex="0">
+          <svg class="letter__ornament" viewBox="0 0 120 20" aria-hidden="true" focusable="false">
+            <path d="M4 10h40M76 10h40" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".5"/>
+            <path d="M60 17s-9-5.2-9-11.1C51 3.2 53.1 1 55.7 1c1.8 0 3.3.9 4.3 2.4C61 1.9 62.5 1 64.3 1 66.9 1 69 3.2 69 5.9 69 11.8 60 17 60 17z" fill="currentColor"/>
+          </svg>
+          <h2 class="letter__greeting" id="letter-greeting" data-text="letter.greeting"></h2>
+          <div class="letter__body" id="letter-body"></div>
+          <p class="letter__signature" data-text="letter.signature"></p>
+        </article>
+      </div>
+      <div class="letter__actions">
+        <button class="button" id="letter-close" type="button" data-text="letter.closeButton"></button>
+      </div>
+    </div>
+
+    <!-- OPENING / REVEAL: owned by the active theme (themes/<name>/) -->
+    <div class="theme-stage" id="theme-stage" hidden></div>
+  </main>
+
+  <!-- One envelope design, cloned into the scene and into the letter dialog -->
+  <template id="envelope-template">
+    <span class="envelope">
+      <span class="envelope__back"></span>
+      <span class="envelope__paper"></span>
+      <svg class="envelope__pocket" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path class="envelope__pocket-fill" d="M0 4 140 110q10 7 20 0L300 4v188a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8z"/>
+        <path d="M2 196 128 104M298 196 172 104" stroke="#000" stroke-opacity=".08" stroke-width="2" fill="none"/>
+      </svg>
+      <span class="envelope__flap-edge"></span>
+      <span class="envelope__flap"></span>
+      <span class="envelope__seal">
+        <svg viewBox="0 0 32 30" aria-hidden="true" focusable="false"><path d="M16 28C16 28 1.5 19.3 1.5 9.4 1.5 5 5 1.5 9.3 1.5c2.9 0 5.4 1.5 6.7 3.9C17.3 3 19.8 1.5 22.7 1.5 27 1.5 30.5 5 30.5 9.4 30.5 19.3 16 28 16 28Z"/></svg>
+      </span>
+    </span>
+  </template>
+</body>
+</html>
