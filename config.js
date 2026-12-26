@@ -86,7 +86,8 @@ window.GIFT_CONFIG = {
       title: '2 mesi di HBO Max',
       description: 'Per guardare insieme la nuova serie di Harry Potter',
       message: 'Spero che questo regalo ti piaccia, bacini',
-      replayButton: 'Rivedi dall’inizio'
+      replayButton: 'Rivedi dall’inizio',
+      creditsLink: 'Crediti fotografici' // photo licences require it: keep it visible
     }
   }
 };

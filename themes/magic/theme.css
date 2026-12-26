@@ -1,12 +1,12 @@
 /* ==========================================================================
-   Theme: magic — night sky over an ancient hall, floating candles, parchment.
+   Theme: magic — a night journey in photographs, then a parchment.
    Every selector is scoped under .theme-stage[data-theme="magic"], so this
    file can be preloaded without affecting the neutral screens. The fonts are
    registered from theme.js.
    ========================================================================== */
 
 .theme-stage[data-theme="magic"] {
-  --mg-night: #070b1f;
+  --mg-night: #060a16;
   --mg-gold: #e9c46a;
   --mg-bordeaux: #6b1527;
   --mg-ink: #3a2314;
@@ -38,36 +38,26 @@
 }
 
 /* ---------- Scene ------------------------------------------------------- */
-.theme-stage[data-theme="magic"] .mg-scene {
-  opacity: 0;
-  background:
-    radial-gradient(70% 34% at 50% 66%, rgba(201, 132, 58, 0.34), rgba(201, 132, 58, 0) 100%),
-    linear-gradient(180deg, #050818 0%, #0b1434 32%, #1a2456 58%, #131a3c 78%, #090d20 100%);
+.theme-stage[data-theme="magic"] .mg-shot {
+  display: none;
+  overflow: hidden;
+  background: var(--mg-night);
   will-change: opacity;
 }
 
-.theme-stage[data-theme="magic"] .mg-scene > canvas,
-.theme-stage[data-theme="magic"] .mg-scene > svg {
+.theme-stage[data-theme="magic"] .mg-shot > img {
   position: absolute;
-  top: 0;
-  left: 0;
+  inset: 0;
   width: 100%;
   height: 100%;
+  object-fit: cover;
+  will-change: transform;
 }
 
-.theme-stage[data-theme="magic"] .mg-star {
-  position: absolute;
-  width: 4px;
-  height: 4px;
-  margin: -2px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #fff 0%, #fff 25%, rgba(190, 210, 255, 0) 70%);
-  animation: mg-twinkle 3s ease-in-out infinite;
-}
-
-@keyframes mg-twinkle {
-  0%, 100% { opacity: 1; transform: scale(1.5); }
-  50% { opacity: 0.25; transform: scale(0.8); }
+/* Lowers the lights of the hall when the parchment arrives. */
+.theme-stage[data-theme="magic"] .mg-veil {
+  opacity: 0;
+  background: linear-gradient(180deg, rgba(4, 7, 16, 0.45), rgba(4, 7, 16, 0.5) 60%, rgba(4, 7, 16, 0.86));
 }
 
 /* Light coming out of the box. */
@@ -234,10 +224,11 @@
 }
 
 .theme-stage[data-theme="magic"] .mg-divider {
-  display: block;
-  width: 150px;
-  height: 22px;
-  margin: clamp(12px, calc(var(--vh) * 2.4), 22px) auto clamp(8px, calc(var(--vh) * 1.6), 16px);
+  width: 64px;
+  height: 0;
+  margin: clamp(16px, calc(var(--vh) * 3), 26px) auto clamp(12px, calc(var(--vh) * 2.2), 20px);
+  border: 0;
+  border-top: 1px solid rgba(90, 52, 20, 0.6);
   opacity: 0;
 }
 
@@ -306,6 +297,17 @@
   font-family: var(--mg-serif);
   font-weight: 400;
   font-size: 1.12rem;
+}
+
+.theme-stage[data-theme="magic"] .mg-credits {
+  display: block;
+  width: max-content;
+  margin: 6px auto 0;
+  padding: 8px 12px;
+  color: rgba(226, 214, 186, 0.75);
+  font: 0.86rem/1.2 var(--mg-serif);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .theme-stage[data-theme="magic"] .replay-button:focus-visible {
