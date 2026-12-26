@@ -196,6 +196,7 @@
     sequence.then(function () {
       el.letter.classList.remove('is-animating');
       updateSheetScroll();
+      Hearts.ring(el.hearts, el.sheet);
       el.sheet.focus({ preventScroll: true });
       busy = false;
     });
@@ -436,10 +437,16 @@
     else if (machine.state === S.UNLOCKED) openGift();
   });
 
+  document.addEventListener('visibilitychange', function () {
+    root.classList.toggle('is-tab-hidden', document.hidden);
+  });
+
   el.close.addEventListener('click', closeLetter);
   el.sheet.addEventListener('scroll', updateSheetScroll, { passive: true });
   window.addEventListener('resize', function () {
-    if (machine.state === S.LETTER) updateSheetScroll();
+    if (machine.state !== S.LETTER) return;
+    updateSheetScroll();
+    if (!busy) Hearts.ring(el.hearts, el.sheet);
   });
 
   document.addEventListener('keydown', function (event) {

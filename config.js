@@ -31,14 +31,8 @@ window.GIFT_CONFIG = {
    * own options at the top of its theme.js.
    * ------------------------------------------------------------------------ */
   theme: {
-    name: 'default',
-    options: {
-      // Confetti colors for the opening burst.
-      confettiColors: ['#c64b5c', '#f2d49b', '#e88a97', '#fff4e6', '#b23a48', '#f7b8a8'],
-      // The warm light that fills the screen when the box opens.
-      washInner: '#fffaf3',
-      washOuter: '#f8dcd3'
-    }
+    name: 'magic',
+    options: {}
   },
 
   /* --------------------------------------------------------------------------
@@ -46,19 +40,19 @@ window.GIFT_CONFIG = {
    * Each key becomes a CSS variable: `boxShade` → `--color-box-shade`.
    * ------------------------------------------------------------------------ */
   colors: {
-    background: '#f6e3dc',      // page background
-    backgroundGlow: '#fff4ee',  // soft light behind the gift
-    ink: '#4a2c31',             // main text
-    inkSoft: '#8a6267',         // secondary text (hints)
-    accent: '#b23a48',          // buttons, focus rings
+    background: '#fbe4ea',      // page background
+    backgroundGlow: '#fff6f8',  // soft light behind the gift
+    ink: '#4d2a36',             // main text
+    inkSoft: '#875a68',         // secondary text (hints)
+    accent: '#b83a64',          // buttons, focus rings
     accentInk: '#ffffff',       // text on buttons
-    box: '#c64b5c',             // gift box paper
-    ribbon: '#f2d49b',          // ribbon and bow
-    envelope: '#f3dfcf',        // envelope paper
-    seal: '#a8323f',            // wax seal
-    paper: '#fffaf4',           // letter sheet
-    heart: '#e0566b',           // floating hearts
-    backdrop: 'rgba(58, 30, 36, 0.58)' // dim layer behind the open letter
+    box: '#e27c98',             // gift box paper
+    ribbon: '#fff3f5',          // ribbon and bow
+    envelope: '#f9d9e0',        // envelope paper
+    seal: '#d4587c',            // wax seal
+    paper: '#fffafb',           // letter sheet
+    heart: '#e5597f',           // floating hearts
+    backdrop: 'rgba(82, 34, 52, 0.55)' // dim layer behind the open letter
   },
 
   /* --------------------------------------------------------------------------
@@ -78,24 +72,20 @@ window.GIFT_CONFIG = {
       boxLabelUnlocked: 'Apri il regalo'
     },
 
-    // The letter. Add or remove paragraphs freely.
+    // The letter. `greeting` is the large handwritten text; empty parts are hidden.
     letter: {
-      greeting: 'Ciao!',
-      paragraphs: [
-        'Questo è un piccolo pensiero, preparato con cura solo per te.',
-        'Qui puoi scrivere il tuo messaggio: un ricordo, un augurio, il motivo di questa sorpresa. Può essere lungo quanto vuoi, la lettera scorre da sola.',
-        'Quando hai finito di leggere, chiudi la lettera: il pacco ti aspetta.'
-      ],
-      signature: 'Con affetto',
+      greeting: 'Tanti auguri di buon natale ciccia, ti amo tanto',
+      paragraphs: [],
+      signature: '',
       closeButton: 'Chiudi la lettera'
     },
 
     // The gift, shown by the theme after the box opens.
     gift: {
       eyebrow: 'Il tuo regalo',
-      title: 'Una sorpresa tutta per te',
-      description: 'Qui puoi descrivere il regalo: che cos’è, quando e dove si usa, e tutto quello che serve sapere.',
-      message: 'Buon divertimento!',
+      title: '2 mesi di HBO Max',
+      description: 'Per guardare insieme la nuova serie di Harry Potter',
+      message: 'Spero che questo regalo ti piaccia, bacini',
       replayButton: 'Rivedi dall’inizio'
     }
   }

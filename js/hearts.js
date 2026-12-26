@@ -68,9 +68,40 @@
     }
   }
 
+  /** Beating hearts evenly spaced around `target`, half tucked under its edge. */
+  function ring(container, target) {
+    container.querySelectorAll('.ring-heart').forEach(function (old) { old.remove(); });
+    var box = target.getBoundingClientRect();
+    var pad = 7;
+    var x = box.left - pad;
+    var y = box.top - pad;
+    var w = box.width + pad * 2;
+    var h = box.height + pad * 2;
+    var perimeter = 2 * (w + h);
+    var total = Math.max(16, Math.min(34, Math.round(perimeter / 38)));
+    var fragment = document.createDocumentFragment();
+    for (var i = 0; i < total; i++) {
+      var d = (i / total) * perimeter;
+      var px;
+      var py;
+      if (d < w) { px = x + d; py = y; }
+      else if (d < w + h) { px = x + w; py = y + d - w; }
+      else if (d < 2 * w + h) { px = x + w - (d - w - h); py = y + h; }
+      else { px = x; py = y + h - (d - 2 * w - h); }
+      var heart = makeHeart('ring-heart');
+      heart.style.left = px.toFixed(1) + 'px';
+      heart.style.top = py.toFixed(1) + 'px';
+      heart.style.setProperty('--size', rand(20, 30).toFixed(0) + 'px');
+      heart.style.setProperty('--rot', rand(-22, 22).toFixed(0) + 'deg');
+      heart.style.setProperty('--delay', (i * 0.035).toFixed(2) + 's');
+      fragment.appendChild(heart);
+    }
+    container.appendChild(fragment);
+  }
+
   function stop(container) {
     container.textContent = '';
   }
 
-  window.GiftHearts = { start: start, burst: burst, stop: stop, svg: svg };
+  window.GiftHearts = { start: start, ring: ring, burst: burst, stop: stop, svg: svg };
 })();
