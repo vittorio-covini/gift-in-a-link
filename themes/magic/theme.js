@@ -28,18 +28,36 @@
     end: 14.6
   };
   var UNROLL_TIME = 1.05;
-  var MAX_SPARKS = 150;
+  var MAX_EMBERS = 90;
 
-  /* The journey. Each shot fades in over the previous one; `from`/`to` are
-     the camera scale, `at` the point it moves towards (fractions of the
-     photo), which also stays in frame on wide screens. */
+  /* The journey. Each shot fades in over the previous one. `at` is the point
+     the camera moves towards (fractions of the photo); it also stays put when
+     a wide screen crops the picture. Layers go from far to near: each has its
+     own camera scale [from, to], which is what gives the depth. */
+  var FOG = 'fog';
   var SHOTS = [
-    { photo: 'train', start: 1.1, fade: 0.9, from: 1.02, to: 1.13, at: [0.43, 0.74] },
-    { photo: 'castle', start: 4.0, fade: 1.1, from: 1.12, to: 1.02, at: [0.5, 0.5] },
-    { photo: 'gate', start: 6.5, fade: 1.1, from: 1.02, to: 1.3, at: [0.5, 0.83] },
-    { photo: 'hall', start: 8.9, fade: 1.2, from: 1.0, to: 1.12, at: [0.42, 0.6], length: 16 }
+    { start: 1.0, fade: 1.0, time: 4.4, at: [0.43, 0.7415], layers: [
+      { photo: 'train', scale: [1.03, 1.07] },
+      { photo: FOG, top: 38, height: 40, opacity: 0.5, drift: [0, -9] },
+      { photo: 'train-near', scale: [1.03, 1.17] },
+      { photo: FOG, top: 66, height: 46, opacity: 0.42, drift: [-30, -48] }
+    ] },
+    { start: 4.0, fade: 1.2, time: 4.2, at: [0.6, 0.66], layers: [
+      { photo: 'castle', scale: [1.05, 1.08] },
+      { photo: 'castle-near', scale: [1.05, 1.2] },
+      { photo: FOG, top: 66, height: 34, opacity: 0.6, drift: [-10, -24] }
+    ] },
+    { start: 6.6, fade: 1.2, time: 4, at: [0.505, 0.83], layers: [
+      { photo: 'gate-back', scale: [1, 1.22] },
+      { photo: 'gate-near', scale: [1.02, 1.62] },
+      { photo: FOG, top: 72, height: 38, opacity: 0.4, drift: [-20, -34] }
+    ] },
+    { start: 9.0, fade: 1.3, time: 15, settle: true, at: [0.42, 0.6], layers: [
+      { photo: 'hall', scale: [1.02, 1.13] }
+    ] }
   ];
-  var SHOT_TIME = 4;
+  var LAMP = SHOTS[0].at;       // the headlamp, where the light of the box ends up
+  var FUNNEL = [0.44, 0.578];   // sparks of the locomotive
 
   /* Loaded with the theme, so the text never flashes in another font. */
   var base = document.currentScript ? document.currentScript.src.replace(/[^/]*$/, '') : 'themes/magic/';
@@ -53,12 +71,21 @@
 
   /* Fetched and decoded during the intro, so no shot ever pops in. */
   SHOTS.forEach(function (shot) {
-    shot.image = new Image();
-    shot.image.alt = '';
-    shot.image.draggable = false;
-    shot.image.src = base + 'photos/' + shot.photo + '.webp';
-    shot.image.style.objectPosition = shot.image.style.transformOrigin = shot.at[0] * 100 + '% ' + shot.at[1] * 100 + '%';
-    if (shot.image.decode) shot.image.decode().catch(function () {}); // the night colour stays behind
+    shot.layers.forEach(function (layer) {
+      var image = layer.image = new Image();
+      image.alt = '';
+      image.draggable = false;
+      image.src = base + 'photos/' + layer.photo + '.webp';
+      if (layer.photo === FOG) {
+        image.className = 'mg-fog';
+        image.style.top = layer.top + '%';
+        image.style.height = layer.height + '%';
+        image.style.opacity = layer.opacity;
+      } else {
+        image.style.objectPosition = image.style.transformOrigin = shot.at[0] * 100 + '% ' + shot.at[1] * 100 + '%';
+      }
+      if (image.decode) image.decode().catch(function () {}); // the night colour stays behind
+    });
   });
 
   /* ---------------------------------------------------------------------
@@ -85,38 +112,6 @@
     };
   }
 
-  function sprite(width, height, draw) {
-    var canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    draw(canvas.getContext('2d'), width, height);
-    return canvas;
-  }
-
-  function glowSprite(size, stops) {
-    return sprite(size, size, function (c) {
-      var g = c.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-      stops.forEach(function (s) { g.addColorStop(s[0], s[1]); });
-      c.fillStyle = g;
-      c.fillRect(0, 0, size, size);
-    });
-  }
-
-  /* ---------------------------------------------------------------------
-   * Sprites, drawn once when the box opens
-   * ------------------------------------------------------------------- */
-  var sprites = null;
-
-  function getSprites() {
-    if (sprites) return sprites;
-    sprites = {
-      spark: glowSprite(48, [[0, '#fffdf0'], [0.14, '#ffe9a0'], [0.32, 'rgba(255,184,50,.75)'], [0.6, 'rgba(240,140,20,.2)'], [1, 'rgba(240,140,20,0)']]),
-      // Solid gold, for light backgrounds where a white core would vanish
-      ember: glowSprite(48, [[0, '#d98a10'], [0.2, '#e99a18'], [0.45, 'rgba(240,160,40,.45)'], [1, 'rgba(240,150,30,0)']])
-    };
-    return sprites;
-  }
-
   /* ---------------------------------------------------------------------
    * The journey: photographs under one slow camera
    * ------------------------------------------------------------------- */
@@ -125,7 +120,7 @@
     scene.setAttribute('aria-hidden', 'true');
     SHOTS.forEach(function (shot) {
       shot.node = make('div', 'mg-layer mg-shot', scene);
-      shot.node.appendChild(shot.image);
+      shot.layers.forEach(function (layer) { shot.node.appendChild(layer.image); });
     });
     scene.veil = make('div', 'mg-layer mg-veil', scene);
     return scene;
@@ -143,10 +138,19 @@
         shot.node.style.display = on ? 'block' : 'none';
       }
       if (!on) continue;
-      var p = progress(run.t, shot.start, shot.length || SHOT_TIME);
-      var scale = shot.from + (shot.to - shot.from) * (shot.length ? easeOut(p) : p);
+      var p = progress(run.t, shot.start, shot.time);
+      if (shot.settle) {
+        if (shot.still) continue;
+        shot.still = p >= 1;
+        p = easeOut(p);
+      }
       shot.node.style.opacity = smooth(progress(run.t, shot.start, shot.fade)).toFixed(3);
-      shot.image.style.transform = 'scale(' + scale.toFixed(4) + ')';
+      for (var k = 0; k < shot.layers.length; k++) {
+        var layer = shot.layers[k];
+        var move = layer.drift || layer.scale;
+        var value = move[0] + (move[1] - move[0]) * p;
+        layer.image.style.transform = layer.drift ? 'translate3d(' + value.toFixed(3) + '%,0,0)' : 'scale(' + value.toFixed(5) + ')';
+      }
     }
   }
 
@@ -210,18 +214,25 @@
   }
 
   /* ---------------------------------------------------------------------
-   * Sparks: one capped pool shared by every effect
+   * Embers: thin glowing streaks that rise or fly, slow down, fall and cool
+   * from pale gold to dark red. One capped pool shared by every effect.
    * ------------------------------------------------------------------- */
-  function emit(run, x, y, vx, vy, life, size, look) {
-    if (run.sparks.length >= MAX_SPARKS) return;
-    run.sparks.push({ x: x, y: y, vx: vx, vy: vy, age: 0, life: life, size: size, look: look, seed: rand(0, TAU) });
+  var HEAT = ['110,34,12', '196,74,20', '244,140,46', '255,206,128', '255,240,208'];
+
+  function emit(run, x, y, vx, vy, life) {
+    if (run.embers.length >= MAX_EMBERS) return;
+    var mass = Math.pow(Math.random(), 2.2); // many specks, few larger ones
+    run.embers.push({
+      x: x, y: y, x1: x, y1: y, x2: x, y2: y, vx: vx, vy: vy, age: 0,
+      life: life * rand(0.6, 1.25), size: 0.5 + mass * 1.5,
+      fall: rand(60, 170), drag: rand(0.6, 2.2), swirl: rand(4, 26), pace: rand(2, 7), seed: rand(0, TAU)
+    });
   }
 
-  function drawSparks(run, dt) {
+  function drawEmbers(run, dt) {
     var c = run.front.ctx;
-    var art = getSprites();
-    var list = run.sparks;
-    var drag = Math.pow(0.965, dt * 60);
+    var list = run.embers;
+    c.lineCap = 'round';
     for (var i = list.length - 1; i >= 0; i--) {
       var p = list[i];
       p.age += dt;
@@ -230,38 +241,74 @@
         list.pop();
         continue;
       }
-      p.vx *= drag;
-      p.vy = p.vy * drag + 95 * dt;
+      var slow = Math.exp(-p.drag * dt);
+      p.vx = p.vx * slow + Math.sin(p.age * p.pace + p.seed) * p.swirl * dt * 6;
+      p.vy = p.vy * slow + p.fall * dt;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
+      // The tail follows with a delay, so it bends with the path.
+      var follow = 1 - Math.exp(-dt * 26);
+      p.x1 += (p.x - p.x1) * follow;
+      p.y1 += (p.y - p.y1) * follow;
+      p.x2 += (p.x1 - p.x2) * follow;
+      p.y2 += (p.y1 - p.y2) * follow;
+
       var left = 1 - p.age / p.life;
-      var size = p.size * (0.4 + left * 0.6) * (1 + Math.sin(p.age * 16 + p.seed) * 0.22);
-      c.globalAlpha = Math.min(1, left * 1.7);
-      c.drawImage(art[p.look], p.x - size / 2, p.y - size / 2, size, size);
+      var heat = HEAT[Math.min(4, Math.floor(left * 5.2))];
+      var glow = Math.min(1, left * 2.4) * (0.72 + 0.28 * Math.sin(p.age * 23 + p.seed));
+      c.strokeStyle = 'rgba(' + heat + ',' + (glow * 0.38).toFixed(3) + ')';
+      c.lineWidth = p.size * 0.6;
+      c.beginPath();
+      c.moveTo(p.x2, p.y2);
+      c.quadraticCurveTo(p.x1, p.y1, p.x, p.y);
+      c.stroke();
+      c.strokeStyle = 'rgba(' + heat + ',' + glow.toFixed(3) + ')';
+      c.lineWidth = p.size * (0.6 + left * 0.4);
+      c.beginPath();
+      c.moveTo(p.x + (p.x1 - p.x) * 0.3, p.y + (p.y1 - p.y) * 0.3);
+      c.lineTo(p.x + 0.01, p.y);
+      c.stroke();
     }
-    c.globalAlpha = 1;
+  }
+
+  /** Emits `rate` embers per second, whatever the frame rate. */
+  function stream(run, dt, rate, each) {
+    run.due += dt * rate;
+    while (run.due > 1) {
+      run.due--;
+      each();
+    }
   }
 
   /* ---------------------------------------------------------------------
-   * Golden light from the box
+   * The light of the box floods the lens, then the camera adapts to the
+   * night and the same light is the headlamp of the train.
    * ------------------------------------------------------------------- */
   function drawLight(run, dt) {
-    if (run.t > T.dark + 1.4) {
-      if (run.light) run.light.remove();
-      run.light = null;
-      return;
-    }
-    if (!run.light) return;
-    var on = easeOut(progress(run.t, 0, 0.9));
-    var off = 1 - smooth(progress(run.t, T.dark + 0.35, 0.95));
-    run.light.style.opacity = (on * off).toFixed(3);
-    run.light.style.transform = 'scale(' + (0.35 + on * 0.65 + Math.sin(run.t * 3) * 0.015).toFixed(3) + ')';
-    if (run.t < T.dark + 0.5) {
-      run.dust += dt * 26;
-      while (run.dust > 1) {
-        run.dust--;
-        emit(run, run.origin.x + rand(-60, 60), run.origin.y, rand(-45, 45), rand(-300, -110), rand(0.8, 1.6), rand(6, 14), 'ember');
+    var t = run.t;
+    var W = run.front.width;
+    var H = run.front.height;
+    if (run.light) {
+      var grow = smooth(progress(t, 0, 0.95));
+      var shrink = smooth(progress(t, 0.95, 1.75));
+      var x = run.origin.x + (LAMP[0] * W - run.origin.x) * shrink;
+      var y = run.origin.y + (LAMP[1] * H - run.origin.y) * shrink;
+      var scale = (0.08 + grow * 2.6) * Math.pow(0.03, shrink);
+      run.light.style.opacity = (Math.min(1, t * 5) * (1 - smooth(progress(t, 2.1, 0.9)))).toFixed(3);
+      run.light.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) scale(' + scale.toFixed(4) + ')';
+      if (t > 3) {
+        run.light.remove();
+        run.light = null;
       }
+    }
+    if (t < 0.9) {
+      stream(run, dt, 46, function () {
+        emit(run, run.origin.x + rand(-55, 55), run.origin.y, rand(-70, 70), rand(-420, -140), 1.5);
+      });
+    } else if (t > 1.9 && t < 4.6) {
+      stream(run, dt, 15, function () {
+        emit(run, FUNNEL[0] * W + rand(-5, 5), FUNNEL[1] * H, rand(-75, 10), rand(-210, -90), 1.7);
+      });
     }
   }
 
@@ -329,6 +376,13 @@
       top: top, bottom: bottom, actions: actions, trailer: trailer, letters: letters, written: 0, open: false
     };
     measureParchment(run);
+
+    // The hall lags behind the page: one more plane of depth.
+    if (run.ctx.reducedMotion) return;
+    var hall = SHOTS[SHOTS.length - 1].node;
+    run.listen(content, 'scroll', function () {
+      hall.style.transform = 'translate3d(0,' + (-Math.max(0, content.scrollTop) * 0.07).toFixed(1) + 'px,0)';
+    }, { passive: true });
   }
 
   /** The frame is laid out with the parchment but stays empty: loadTrailer()
@@ -398,7 +452,7 @@
     }
     if (latest && !run.finished) {
       var r = latest.getBoundingClientRect();
-      emit(run, r.right, r.top + r.height * 0.55, rand(-20, 45), rand(-45, 15), rand(0.35, 0.8), rand(7, 15), 'ember');
+      if (Math.random() < 0.4) emit(run, r.right, r.top + r.height * 0.6, rand(-12, 30), rand(-40, 0), 0.9);
     }
     if (run.t >= T.end) {
       sheet.actions.classList.add('mg-on');
@@ -437,8 +491,8 @@
       root: ctx.root,
       origin: ctx.origin,
       t: 0,
-      sparks: [],
-      dust: 0,
+      embers: [],
+      due: 0,
       waiting: [],
       cleanups: []
     };
@@ -478,13 +532,13 @@
 
       if (run.t >= T.dark && !run.restore) setSurroundings(run);
       drawScene(run);
-      if (run.sparks.length || !run.clean) {
+      if (run.embers.length || !run.clean) {
         run.front.ctx.clearRect(0, 0, run.front.width, run.front.height);
       }
       drawLight(run, dt);
       drawParchment(run);
-      drawSparks(run, dt);
-      run.clean = !run.sparks.length;
+      drawEmbers(run, dt);
+      run.clean = !run.embers.length;
 
       for (var i = run.waiting.length - 1; i >= 0; i--) {
         if (run.t >= run.waiting[i].time) run.waiting.splice(i, 1)[0].resolve();
@@ -511,7 +565,7 @@
   function skip(run) {
     if (run.t >= T.end) return;
     run.finished = true;
-    run.sparks.length = 0;
+    run.embers.length = 0;
     run.root.classList.add('mg-skipped');
     run.t = T.end;
   }
@@ -519,16 +573,9 @@
   function handleInput(run) {
     var pressed = false;
     var trail = null;
-    var paper = { top: 0, bottom: 0 };
-
-    function onPaper(y) {
-      return y > paper.top && y < paper.bottom;
-    }
 
     function sprinkle(x, y, count) {
-      for (var i = 0; i < count; i++) {
-        emit(run, x + rand(-4, 4), y + rand(-4, 4), rand(-55, 55), rand(-75, 25), rand(0.5, 1.2), rand(8, 20), onPaper(y) ? 'ember' : 'spark');
-      }
+      while (count--) emit(run, x + rand(-3, 3), y + rand(-3, 3), rand(-60, 60), rand(-130, 10), 1.1);
     }
 
     // Only a press that starts on the stage can skip: never the opening tap.
@@ -536,8 +583,7 @@
       pressed = run.t >= T.skippable && run.t < T.end;
       if (run.t < T.end) return;
       trail = { x: event.clientX, y: event.clientY };
-      if (run.sheet) paper = run.sheet.paper.getBoundingClientRect();
-      sprinkle(trail.x, trail.y, 14);
+      sprinkle(trail.x, trail.y, 7);
     });
     run.listen(window, 'pointerup', function () {
       if (pressed) skip(run);
@@ -550,8 +596,8 @@
       var dx = event.clientX - trail.x;
       var dy = event.clientY - trail.y;
       var distance = Math.hypot(dx, dy);
-      if (distance < 5) return;
-      var steps = Math.min(10, Math.ceil(distance / 9));
+      if (distance < 14) return;
+      var steps = Math.min(4, Math.ceil(distance / 24));
       for (var i = 1; i <= steps; i++) sprinkle(trail.x + dx * i / steps, trail.y + dy * i / steps, 1);
       trail = { x: event.clientX, y: event.clientY };
     });
@@ -580,8 +626,6 @@
       }
 
       run.light = make('div', 'mg-light', ctx.root);
-      run.light.style.left = ctx.origin.x + 'px';
-      run.light.style.top = ctx.origin.y + 'px';
       handleInput(run);
       animate(run);
       return run.until(T.reveal);
@@ -601,7 +645,7 @@
 
     reset: function () {
       if (!current) return;
-      SHOTS.forEach(function (shot) { shot.on = null; });
+      SHOTS.forEach(function (shot) { shot.on = shot.still = null; });
       current.cleanups.forEach(function (cleanup) { cleanup(); });
       if (current.restore) current.restore();
       current = null;
